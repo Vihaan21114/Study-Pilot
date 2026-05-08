@@ -75,25 +75,33 @@ export default function HomePage() {
       console.log("Logout button clicked");
       
       // Save current data to Firebase before logging out
-      if (userId) {
-        console.log("Saving user data before logout");
-        const profile = storage.getProfile();
-        const subjects = storage.getSubjects();
-        const todos = storage.getTodos();
-        const schedule = storage.getSchedule();
-        const notes = storage.getNotes();
-        const syllabus = storage.getSyllabus();
+if (userId) {
+  console.log("Saving user data before logout");
 
-        const saveResult = await saveUserData(userId, {
-          profile,
-          subjects,
-          todos,
-          schedule,
-          notes,
-          syllabus
-        });
-        console.log("Save result:", saveResult);
-      }
+  const profile = storage.getProfile();
+
+  if (!profile) {
+    console.error("No profile found");
+    return;
+  }
+
+  const subjects = storage.getSubjects();
+  const todos = storage.getTodos();
+  const schedule = storage.getSchedule();
+  const notes = storage.getNotes();
+  const syllabus = storage.getSyllabus();
+
+  const saveResult = await saveUserData(userId, {
+    profile,
+    subjects,
+    todos,
+    schedule,
+    notes,
+    syllabus,
+  });
+
+  console.log("Save result:", saveResult);
+}
 
       // Use the AuthContext signOut function
       console.log("Signing out from Firebase");
