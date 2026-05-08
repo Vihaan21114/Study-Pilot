@@ -34,7 +34,7 @@ export default function AuthPage() {
         : storage.login(email, password);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(result.error ?? "An unexpected error occurred");
       return;
     }
 
