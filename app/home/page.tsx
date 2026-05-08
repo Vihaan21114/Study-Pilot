@@ -92,7 +92,7 @@ if (userId) {
   const syllabus = storage.getSyllabus();
 
   const saveResult = await saveUserData(userId, {
-    profile,
+    profile: profile!,
     subjects,
     todos,
     schedule,
