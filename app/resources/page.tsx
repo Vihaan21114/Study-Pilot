@@ -58,7 +58,7 @@ export default function ResourceFinder() {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'x-user-id': userId
+          'x-user-id': userId ?? '',
         },
         body: JSON.stringify({
           query: query,
@@ -83,11 +83,12 @@ export default function ResourceFinder() {
 
   const searchYouTube = async (query: string) => {
     try {
+      const userIdHeader = userId || '';
       const response = await fetch('/api/youtube', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'x-user-id': userId
+          'x-user-id': userIdHeader
         },
         body: JSON.stringify({
           query: query
@@ -209,8 +210,12 @@ export default function ResourceFinder() {
     ));
     
     try {
+      if (!userId) {
+        throw new Error('User must be logged in to save resources');
+      }
+      const userId_safe = userId as string;
       const success = await saveResource(
-        userId,
+        userId_safe,
         topic.name,
         topic.resources.articles,
         topic.resources.videos,

@@ -92,12 +92,17 @@ if (userId) {
   const syllabus = storage.getSyllabus();
 
   const saveResult = await saveUserData(userId, {
-    profile: profile!,
-    subjects,
-    todos,
-    schedule,
-    notes,
-    syllabus,
+    profile: {
+      ...profile!,
+      board: (profile as any).board ?? '',
+      startTime: (profile as any).startTime ?? '07:00',
+      hoursPerDay: String((profile as any).hoursPerDay ?? '3'),
+    } as any,
+    subjects: subjects as any,
+    todos: todos as any,
+    schedule: schedule as any,
+    notes: notes as any,
+    syllabus: syllabus as any,
   });
 
   console.log("Save result:", saveResult);
