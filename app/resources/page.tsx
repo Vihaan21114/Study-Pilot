@@ -217,11 +217,11 @@ export default function ResourceFinder() {
       const success = await saveResource(
         userId_safe,
         topic.name,
-        topic.resources.articles,
-        topic.resources.videos,
-        topic.notes,
-        topic.samplePaper
-      );
+        topic.resources.articles ?? [],
+        topic.resources.videos ?? [],
+        topic.notes ?? '',
+        topic.samplePaper ?? ''
+     );
       
       if (success) {
         setTopics(prev => prev.map((t, i) => 
