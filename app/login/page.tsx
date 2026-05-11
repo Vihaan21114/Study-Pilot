@@ -7,7 +7,6 @@ import { Mail, Lock, Eye, EyeOff, Sparkles, ArrowRight } from "lucide-react";
 import { signIn } from "@/lib/auth";
 import { GlassCard, NeonButton } from "@/components/ui";
 import Link from "next/link";
-import { storage } from "@/lib/storage";
 import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
@@ -24,14 +23,14 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      // Clear any previous user's localStorage data before login
-      storage.clearAll();
-      
       const result = await signIn(email, password);
       
       if (result.success) {
-        // The AuthContext will automatically load the new user's data
-        router.push("/home");
+        // The AuthContext will automatically detect the login and load the new user's data
+        // Just wait for the state to update, then redirect
+        setTimeout(() => {
+          router.push("/home");
+        }, 100);
       } else {
         setError(result.error || "Login failed");
       }

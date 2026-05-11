@@ -288,6 +288,16 @@ export async function loadUserData(userId: string): Promise<void> {
   try {
     // Import here to avoid circular dependencies
     const { getUserData } = await import("@/lib/db");
+    const { getDoc, doc } = await import("firebase/firestore");
+    const { db } = await import("@/lib/firebase");
+    const firebaseModule = await import("@/lib/firebase");
+    const auth = firebaseModule.auth;
+    
+    // Set session with Firebase user email to sync with storage functions
+    if (auth.currentUser?.email) {
+      localStorage.setItem(keys.session, auth.currentUser.email);
+    }
+    
     const userDataResult = await getUserData(userId);
     
     if (userDataResult.success && userDataResult.data) {
@@ -301,6 +311,10 @@ export async function loadUserData(userId: string): Promise<void> {
           password: "", // Not stored in localStorage for security
           createdAt: new Date().toISOString()
         });
+        // Set session before saving profile
+        if (data.profile.email) {
+          localStorage.setItem(keys.session, data.profile.email);
+        }
         storage.saveProfile(data.profile);
       }
       if (data.subjects) storage.saveSubjects(data.subjects);
@@ -310,9 +324,6 @@ export async function loadUserData(userId: string): Promise<void> {
       if (data.syllabus) storage.saveSyllabus(data.syllabus);
     } else {
       // If no data exists, check for onboarding data structure
-      const { getDoc } = await import("firebase/firestore");
-      const { db } = await import("@/lib/firebase");
-      
       try {
         // Check for onboarding profile
         const profileSnap = await getDoc(doc(db, 'users', userId, 'profile'));
