@@ -31,6 +31,7 @@ export type TodoItem = {
   text: string;
   priority: "Low" | "Medium" | "High";
   done: boolean;
+  auto?: boolean;
 };
 
 export type StudySlot = {

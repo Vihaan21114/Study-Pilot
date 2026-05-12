@@ -10,7 +10,7 @@ const keys = {
   session: "studypilot_session",
   profile: "studypilot_profile",
   profiles: "studypilot_profiles",
-  todos: "studypilot_todos",
+  todos: "studypilot-todos",
   schedule: "studypilot_schedule",
   notes: "studypilot_notes",
   revision: "studypilot_revision",
@@ -136,7 +136,16 @@ export const storage = {
   getTodos: (): TodoItem[] => {
     if (!browser) return [];
     const raw = localStorage.getItem(keys.todos);
-    return raw ? JSON.parse(raw) : [];
+    if (raw) {
+      return JSON.parse(raw);
+    }
+    const legacy = localStorage.getItem('studypilot_todos');
+    if (legacy) {
+      const parsed = JSON.parse(legacy);
+      localStorage.setItem(keys.todos, JSON.stringify(parsed));
+      return parsed;
+    }
+    return [];
   },
   setTodos: (data: TodoItem[]) => {
     if (!browser) return;
@@ -284,7 +293,7 @@ export const storage = {
 
 export async function loadUserData(userId: string): Promise<void> {
   if (!browser) return;
-  
+
   try {
     // Import here to avoid circular dependencies
     const { getUserData } = await import("@/lib/db");
@@ -292,61 +301,108 @@ export async function loadUserData(userId: string): Promise<void> {
     const { db } = await import("@/lib/firebase");
     const firebaseModule = await import("@/lib/firebase");
     const auth = firebaseModule.auth;
-    
+
     // Set session with Firebase user email to sync with storage functions
     if (auth.currentUser?.email) {
       localStorage.setItem(keys.session, auth.currentUser.email);
     }
-    
+
     const userDataResult = await getUserData(userId);
-    
+    let loadedFromFirestore = false;
+
     if (userDataResult.success && userDataResult.data) {
-      // Save Firebase data to localStorage for fast access
-      const data = userDataResult.data;
+      const data = userDataResult.data as any;
+
       if (data.profile) {
-        storage.saveUser({
-          id: userId,
+        const normalizedProfile: OnboardingData = {
           name: data.profile.name || "",
-          email: data.profile.email || "",
-          password: "", // Not stored in localStorage for security
-          createdAt: new Date().toISOString()
-        });
-        // Set session before saving profile
+          grade: data.profile.grade || "",
+          country: data.profile.country || "",
+          field: data.profile.field || data.profile.board || "",
+          hoursPerDay: Number(data.profile.hoursPerDay ?? 2),
+          preferredStartTime: data.profile.startTime || data.profile.preferredStartTime || "17:00",
+          subjects: Array.isArray(data.profile.subjects) ? data.profile.subjects : []
+        };
+
         if (data.profile.email) {
           localStorage.setItem(keys.session, data.profile.email);
         }
-        storage.saveProfile(data.profile);
+
+        storage.setProfile(normalizedProfile);
+        localStorage.setItem('studypilot-profile', JSON.stringify(normalizedProfile));
+        loadedFromFirestore = true;
       }
-      if (data.subjects) storage.saveSubjects(data.subjects);
+
+      if (data.subjects) {
+        const subjectsList = Array.isArray(data.subjects) ? data.subjects : [];
+        localStorage.setItem(keys.subjects, JSON.stringify(subjectsList));
+        localStorage.setItem('studypilot_subjects', JSON.stringify(subjectsList));
+        localStorage.setItem('studypilot-subjects', JSON.stringify(subjectsList));
+        loadedFromFirestore = true;
+      }
+
       if (data.todos) storage.saveTodos(data.todos);
       if (data.schedule) storage.saveSchedule(data.schedule);
       if (data.notes) storage.saveNotes(data.notes);
       if (data.syllabus) storage.saveSyllabus(data.syllabus);
-    } else {
-      // If no data exists, check for onboarding data structure
+    }
+
+    if (!loadedFromFirestore) {
       try {
-        // Check for onboarding profile
-        const profileSnap = await getDoc(doc(db, 'users', userId, 'profile'));
-        if (profileSnap.exists()) {
+        const profileDocPaths = [
+          doc(db, 'users', userId, 'data', 'profile'),
+          doc(db, 'users', userId, 'profile')
+        ];
+        const subjectsDocPaths = [
+          doc(db, 'users', userId, 'data', 'subjects'),
+          doc(db, 'users', userId, 'subjects')
+        ];
+
+        let profileSnap = null;
+        let subjectsSnap = null;
+
+        for (const profilePath of profileDocPaths) {
+          const snap = await getDoc(profilePath);
+          if (snap.exists()) {
+            profileSnap = snap;
+            break;
+          }
+        }
+
+        for (const subjectsPath of subjectsDocPaths) {
+          const snap = await getDoc(subjectsPath);
+          if (snap.exists()) {
+            subjectsSnap = snap;
+            break;
+          }
+        }
+
+        if (profileSnap?.exists()) {
           const profile = profileSnap.data() as any;
-          storage.saveProfile({
+          const normalizedProfile: OnboardingData = {
             name: profile.name || "",
             grade: profile.grade || "",
             country: profile.country || "",
-            field: profile.field || "",
-            hoursPerDay: profile.hoursPerDay || 2,
-            preferredStartTime: profile.preferredStartTime || "17:00",
-            subjects: [] // Add subjects property to match OnboardingData
-          });
+            field: profile.field || profile.board || "",
+            hoursPerDay: Number(profile.hoursPerDay ?? 2),
+            preferredStartTime: profile.startTime || profile.preferredStartTime || "17:00",
+            subjects: []
+          };
+
+          storage.setProfile(normalizedProfile);
+          localStorage.setItem('studypilot-profile', JSON.stringify(normalizedProfile));
+          loadedFromFirestore = true;
         }
-        
-        // Check for onboarding subjects
-        const subjectsSnap = await getDoc(doc(db, 'users', userId, 'subjects'));
-        if (subjectsSnap.exists()) {
+
+        if (subjectsSnap?.exists()) {
           const subjectsData = subjectsSnap.data() as any;
-          storage.saveSubjects(Array.isArray(subjectsData.list) ? subjectsData.list : []);
+          const subjectsList = Array.isArray(subjectsData.list) ? subjectsData.list : [];
+          localStorage.setItem(keys.subjects, JSON.stringify(subjectsList));
+          localStorage.setItem('studypilot_subjects', JSON.stringify(subjectsList));
+          localStorage.setItem('studypilot-subjects', JSON.stringify(subjectsList));
+          loadedFromFirestore = true;
         }
-        
+
         // Initialize empty arrays for other data if not exists
         storage.saveTodos([]);
         storage.saveSchedule([]);

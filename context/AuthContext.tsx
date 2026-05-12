@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPersistence(auth, browserLocalPersistence)
       .then(() => {
         // Listen for auth state changes
-        const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
+        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
           setLoading(true);
           
           if (firebaseUser) {
@@ -53,11 +53,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUser(authUser);
             setUserId(firebaseUser.uid);
             
-            // Load user's data from Firestore into localStorage
-            loadUserData(firebaseUser.uid).catch((error: unknown) => {
+            // Load user's data from Firestore into localStorage and wait for completion
+            try {
+              await loadUserData(firebaseUser.uid);
+            } catch (error: unknown) {
               console.error('Error loading user data:', error);
-              // Continue even if data loading fails
-            });
+            }
           } else {
             // User is not authenticated
             setUser(null);

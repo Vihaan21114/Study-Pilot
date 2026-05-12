@@ -52,54 +52,40 @@ export default function OnboardingPage() {
 
   const finish = async () => {
     if (!userId) return;
-    
+
     try {
-      // Save to localStorage first
+      // Save onboarding profile to localStorage first
       storage.setProfile(data);
-      
-      // Save profile to Firestore
-      await setDoc(doc(db, 'users', userId, 'profile'), {
+      localStorage.setItem('studypilot-profile', JSON.stringify(data));
+      localStorage.setItem('studypilot_subjects', JSON.stringify(data.subjects));
+      localStorage.setItem('studypilot-subjects', JSON.stringify(data.subjects));
+
+      // Save profile to Firestore under the nested data path
+      await setDoc(doc(db, 'users', userId, 'data', 'profile'), {
         name: data.name,
         grade: data.grade,
+        board: data.field,
         country: data.country,
         field: data.field,
         hoursPerDay: data.hoursPerDay,
-        preferredStartTime: data.preferredStartTime,
-        createdAt: new Date().toISOString()
+        startTime: data.preferredStartTime,
+        completedAt: new Date().toISOString()
       });
-      
-      // Save subjects to Firestore
-      await setDoc(doc(db, 'users', userId, 'subjects'), {
+
+      // Save subjects to Firestore under the nested data path
+      await setDoc(doc(db, 'users', userId, 'data', 'subjects'), {
         list: data.subjects,
-        createdAt: new Date().toISOString()
+        updatedAt: new Date().toISOString()
       });
-      
-      // Initialize empty data for todos, schedule, notes, syllabus
-      await setDoc(doc(db, 'users', userId, 'todos'), {
-        list: [],
-        createdAt: new Date().toISOString()
-      });
-      
-      await setDoc(doc(db, 'users', userId, 'schedule'), {
-        slots: [],
-        createdAt: new Date().toISOString()
-      });
-      
-      await setDoc(doc(db, 'users', userId, 'notes'), {
-        list: [],
-        createdAt: new Date().toISOString()
-      });
-      
-      await setDoc(doc(db, 'users', userId, 'syllabus'), {
-        content: "",
-        createdAt: new Date().toISOString()
-      });
-      
+
       router.push("/home");
     } catch (error) {
       console.error('Error saving onboarding data:', error);
       // Still save to localStorage as fallback
       storage.setProfile(data);
+      localStorage.setItem('studypilot-profile', JSON.stringify(data));
+      localStorage.setItem('studypilot_subjects', JSON.stringify(data.subjects));
+      localStorage.setItem('studypilot-subjects', JSON.stringify(data.subjects));
       router.push("/home");
     }
   };
