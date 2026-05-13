@@ -157,7 +157,7 @@ const nav = [
 
 export function BottomNav() {
   const path = usePathname();
-  if (path === "/" || path === "/auth" || path === "/onboarding") return null;
+  if (path === "/" || path === "/login" || path === "/onboarding") return null;
   return (
     <nav className="fixed bottom-4 left-1/2 z-40 w-[95%] max-w-4xl -translate-x-1/2 rounded-2xl border border-white/20 bg-black/50 p-2 backdrop-blur-xl">
       <ul className="grid grid-cols-7 gap-1">

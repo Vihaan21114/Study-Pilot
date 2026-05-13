@@ -36,10 +36,10 @@ export default function LandingPage() {
           Tell us your exam. We handle the rest.
         </motion.p>
         <div className="flex flex-wrap justify-center gap-3">
-          <NeonButton onClick={() => router.push("/auth")} className="text-lg px-8 py-3">
+          <NeonButton onClick={() => router.push("/signup")} className="text-lg px-8 py-3">
             Get Started Free
           </NeonButton>
-          <NeonButton onClick={() => router.push("/auth")} className="text-lg px-8 py-3">
+          <NeonButton onClick={() => router.push("/login")} className="text-lg px-8 py-3">
             Log In
           </NeonButton>
         </div>
