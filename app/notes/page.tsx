@@ -84,7 +84,7 @@ export default function NotesPage() {
               className={`absolute top-2 right-2 p-2 rounded-lg transition-all duration-200 ${
                 isSaved 
                   ? "bg-amber-500/30 border border-amber-400/50 text-amber-300" 
-                  : "bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/30"
+                  : "bg-purple-500/20 border border-purple-400/30 text-purple-300 hover:bg-purple-500/30"
               }`}
               title={isSaved ? "Already saved" : "Save notes"}
             >
