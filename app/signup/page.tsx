@@ -32,7 +32,7 @@ export default function SignupPage() {
   // Step 2: OTP verification
   const [currentStep, setCurrentStep] = useState(1);
   const [otpData, setOtpData] = useState<OTPData | null>(null);
-  const [otpValues, setOtpValues] = useState<string[]>(["", "", "", "", "", "", ""]);
+  const [otpValues, setOtpValues] = useState<string[]>(Array(6).fill(""));
   const [resendCountdown, setResendCountdown] = useState(0);
   
   // Loading and error states
@@ -104,38 +104,45 @@ export default function SignupPage() {
   };
 
   // Verify OTP
-  const handleVerifyOTP = (enteredOTP: string) => {
+  const handleVerifyOTP = async (enteredOTP: string) => {
     if (!otpData) return;
-    
+    if (!enteredOTP || enteredOTP.length !== 6) return;
+
     setError("");
-    
+    setIsLoading(true);
+
     if (isOTPExpired(otpData.timestamp)) {
       setError("OTP expired. Please request a new one.");
+      setIsLoading(false);
       return;
     }
-    
-    if (validateOTP(otpData.otp, otpData.timestamp, enteredOTP)) {
-      setSuccess(true);
-      // Create account after successful OTP verification
-      setTimeout(async () => {
-        try {
-          const result = await signUp(otpData.email, otpData.password, otpData.name);
-          if (result.success) {
-            router.push("/onboarding");
-          } else {
-            setError(result.error || "Account creation failed");
-            setSuccess(false);
-            setCurrentStep(1);
-          }
-        } catch (err) {
-          setError("An unexpected error occurred");
+
+    if (!validateOTP(otpData.otp, otpData.timestamp, enteredOTP)) {
+      setError("Invalid OTP. Please try again.");
+      setIsLoading(false);
+      return;
+    }
+
+    setSuccess(true);
+
+    setTimeout(async () => {
+      try {
+        const result = await signUp(otpData.email, otpData.password, otpData.name);
+        if (result.success) {
+          router.push("/onboarding");
+        } else {
+          setError(result.error || "Account creation failed");
           setSuccess(false);
           setCurrentStep(1);
+          setIsLoading(false);
         }
-      }, 1500);
-    } else {
-      setError("Invalid OTP. Please try again.");
-    }
+      } catch (err) {
+        setError("An unexpected error occurred");
+        setSuccess(false);
+        setCurrentStep(1);
+        setIsLoading(false);
+      }
+    }, 1500);
   };
 
   // Resend OTP
@@ -156,7 +163,7 @@ export default function SignupPage() {
           timestamp: Date.now()
         });
         setResendCountdown(60);
-        setOtpValues(["", "", "", "", "", "", ""]);
+        setOtpValues(Array(6).fill(""));
       } else {
         setError("Failed to resend OTP. Please try again.");
       }
@@ -414,9 +421,27 @@ export default function SignupPage() {
                   <OTPInput
                     value={otpValues}
                     onChange={setOtpValues}
-                    onComplete={handleVerifyOTP}
                     error={error.includes("Invalid OTP") ? error : ""}
                   />
+                </div>
+
+                <div className="space-y-4">
+                  <NeonButton
+                    type="button"
+                    onClick={() => handleVerifyOTP(otpValues.join(""))}
+                    disabled={!otpValues.every((digit) => digit !== "") || isLoading}
+                    className="w-full py-4 bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 hover:bg-emerald-500/30 shadow-[0_0_30px_rgba(34,197,94,0.25)]"
+                  >
+                    {isLoading ? (
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
+                      />
+                    ) : (
+                      "Verify & Create Account"
+                    )}
+                  </NeonButton>
                 </div>
 
                 {/* Error Message */}

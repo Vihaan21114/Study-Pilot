@@ -6,12 +6,11 @@ import { motion, AnimatePresence } from "framer-motion";
 interface OTPInputProps {
   value: string[];
   onChange: (value: string[]) => void;
-  onComplete: (otp: string) => void;
   error?: string;
   disabled?: boolean;
 }
 
-export function OTPInput({ value, onChange, onComplete, error, disabled = false }: OTPInputProps) {
+export function OTPInput({ value, onChange, error, disabled = false }: OTPInputProps) {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const handleChange = (index: number, digit: string) => {
@@ -29,10 +28,6 @@ export function OTPInput({ value, onChange, onComplete, error, disabled = false 
       inputRefs.current[index + 1]?.focus();
     }
 
-    // Check if OTP is complete
-    if (newValue.every(d => d !== "")) {
-      onComplete(newValue.join(""));
-    }
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -71,9 +66,7 @@ export function OTPInput({ value, onChange, onComplete, error, disabled = false 
     
     // Check if pasted content is 6 digits
     if (/^\d{6}$/.test(pastedData)) {
-      const newValue = pastedData.split("");
-      onChange(newValue);
-      onComplete(pastedData);
+      onChange(pastedData.split(""));
     }
   };
 
