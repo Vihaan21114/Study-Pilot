@@ -157,12 +157,13 @@ const nav = [
 
 export function BottomNav() {
   const path = usePathname();
-  if (path === "/" || path === "/login" || path === "/onboarding") return null;
+  const normalizedPath = path.replace(/\/$/, "") || "/";
+  if (normalizedPath === "/" || normalizedPath === "/login" || normalizedPath === "/onboarding" || normalizedPath === "/signup") return null;
   return (
-    <nav className="fixed bottom-4 left-1/2 z-40 w-[95%] max-w-4xl -translate-x-1/2 rounded-2xl border border-white/20 bg-black/50 p-2 backdrop-blur-xl">
+    <nav className="fixed bottom-4 left-1/2 z-40 w-[95%] max-w-4xl -translate-x-1/2 rounded-2xl border border-white/20 bg-black/50 p-2 backdrop-blur-xl mb-[env(safe-area-inset-bottom)]">
       <ul className="grid grid-cols-7 gap-1">
         {nav.map((item) => {
-          const active = path.startsWith(item.href);
+          const active = normalizedPath.startsWith(item.href);
           const Icon = item.icon;
           return (
             <li key={item.href}>

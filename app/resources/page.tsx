@@ -6,6 +6,8 @@ import Image from "next/image";
 import { AnimatedPage, GlassCard, NeonButton, Typewriter, LoadingRing } from "@/components/ui";
 import { Search, BookOpen, FileText, Play, ChevronDown, ChevronUp, Sparkles, Brain, Video, Globe, Bookmark, BookmarkCheck, Check } from "lucide-react";
 import { askGemini } from "@/lib/gemini";
+import { searchTavily as searchTavilyApi } from "@/lib/tavily-api";
+import { searchYouTube as searchYouTubeApi } from "@/lib/youtube-api";
 import { storage } from "@/lib/storage";
 import { saveResource } from "@/lib/saved";
 import { useAuth } from "@/context/AuthContext";
@@ -54,27 +56,7 @@ export default function ResourceFinder() {
 
   const searchTavily = async (query: string) => {
     try {
-      const response = await fetch('/api/search', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'x-user-id': userId ?? '',
-        },
-        body: JSON.stringify({
-          query: query,
-          grade: profile?.grade || ''
-        })
-      });
-      
-      if (!response.ok) {
-        if (response.status === 429) {
-          throw new Error('Too many requests. Please wait before trying again.');
-        }
-        throw new Error('Search failed');
-      }
-      
-      const data = await response.json();
-      return data.articles || [];
+      return await searchTavilyApi(query, profile?.grade || '');
     } catch (error) {
       console.error('Search error:', error);
       return [];
@@ -83,27 +65,7 @@ export default function ResourceFinder() {
 
   const searchYouTube = async (query: string) => {
     try {
-      const userIdHeader = userId || '';
-      const response = await fetch('/api/youtube', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'x-user-id': userIdHeader
-        },
-        body: JSON.stringify({
-          query: query
-        })
-      });
-      
-      if (!response.ok) {
-        if (response.status === 429) {
-          throw new Error('Too many requests. Please wait before trying again.');
-        }
-        throw new Error('YouTube search failed');
-      }
-
-      const data = await response.json();
-      return data.videos || [];
+      return await searchYouTubeApi(query);
     } catch (error) {
       console.error('YouTube error:', error);
       return [];

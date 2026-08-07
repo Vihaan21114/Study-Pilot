@@ -20,6 +20,15 @@ pnpm-debug.log*
 
 # local env files
 .env*.local
+.env
+
+# capacitor / android
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+*.keystore
+*.jks
 
 # typescript
 *.tsbuildinfo

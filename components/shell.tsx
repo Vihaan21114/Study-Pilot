@@ -10,10 +10,11 @@ function AuthShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading } = useAuth();
+  const normalizedPath = pathname.replace(/\/$/, "") || "/";
 
   useEffect(() => {
     // Skip auth check for auth pages
-    if (pathname === "/" || pathname === "/login" || pathname === "/signup") {
+    if (normalizedPath === "/" || normalizedPath === "/login" || normalizedPath === "/signup") {
       return;
     }
 
@@ -24,13 +25,13 @@ function AuthShell({ children }: { children: ReactNode }) {
     }
 
     // Check if onboarding is needed
-    if (!loading && user && pathname !== "/onboarding") {
+    if (!loading && user && normalizedPath !== "/onboarding") {
       const profile = storage.getProfile();
       if (!profile) {
         router.replace("/onboarding");
       }
     }
-  }, [pathname, router, user, loading]);
+  }, [normalizedPath, router, user, loading]);
 
   // Show loading spinner while checking auth
   if (loading) {
@@ -42,7 +43,7 @@ function AuthShell({ children }: { children: ReactNode }) {
   }
 
   // Don't render shell content on auth pages
-  if (pathname === "/" || pathname === "/login" || pathname === "/signup") {
+  if (normalizedPath === "/" || normalizedPath === "/login" || normalizedPath === "/signup") {
     return <>{children}</>;
   }
 

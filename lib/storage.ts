@@ -351,11 +351,9 @@ export async function loadUserData(userId: string): Promise<void> {
       try {
         const profileDocPaths = [
           doc(db, 'users', userId, 'data', 'profile'),
-          doc(db, 'users', userId, 'profile')
         ];
         const subjectsDocPaths = [
           doc(db, 'users', userId, 'data', 'subjects'),
-          doc(db, 'users', userId, 'subjects')
         ];
 
         let profileSnap = null;

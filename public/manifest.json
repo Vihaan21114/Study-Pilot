@@ -1,0 +1,10 @@
+{
+  "name": "StudyPilot",
+  "short_name": "StudyPilot",
+  "description": "Futuristic AI Study Companion",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080810",
+  "theme_color": "#080810",
+  "orientation": "portrait"
+}
